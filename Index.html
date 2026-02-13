@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Unique Ludo · Lobby</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .phone {
+            max-width: 400px;
+            width: 100%;
+            background: #16213e;
+            border-radius: 40px;
+            padding: 20px 15px 10px;
+            box-shadow: 0 30px 40px rgba(0,0,0,0.6), inset 0 0 0 2px #4e3b6e;
+            border: 1px solid #6b4f8c;
+            position: relative;
+        }
+        /* Status bar */
+        .status {
+            display: flex;
+            justify-content: space-between;
+            color: #b9b0d4;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            padding: 0 5px;
+        }
+        .status i {
+            margin-right: 5px;
+        }
+        /* Header with numbers and logo */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #0f0a1f;
+            border-radius: 60px;
+            padding: 8px 15px;
+            margin-bottom: 20px;
+            border: 1px solid #5d4a7a;
+            box-shadow: inset 0 2px 5px #00000055, 0 6px 0 #2a1d3b;
+        }
+        .badge {
+            background: #6d4fc9;
+            color: white;
+            font-weight: 800;
+            font-size: 16px;
+            padding: 5px 12px;
+            border-radius: 30px;
+            box-shadow: 0 4px 0 #3a2a62;
+        }
+        .header-stats {
+            display: flex;
+            gap: 12px;
+            color: #f0e6a0;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .header-stats span {
+            background: #2c1f3e;
+            padding: 4px 10px;
+            border-radius: 30px;
+            box-shadow: inset 0 1px 3px #b79eff;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: #ffb86b;
+            text-shadow: 3px 3px 0 #a45ee5;
+            letter-spacing: 1px;
+        }
+        .logo span {
+            color: #a45ee5;
+            text-shadow: 3px 3px 0 #ffb86b;
+        }
+
+        /* Screen container */
+        .screen {
+            transition: opacity 0.3s;
+        }
+        .hidden {
+            display: none;
+        }
+
+        /* Main lobby buttons */
+        .grid-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+        .game-btn {
+            background: linear-gradient(145deg, #2d2150, #1a1233);
+            border: none;
+            border-radius: 30px;
+            padding: 16px 5px;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 8px 0 #0b0820, 0 8px 15px black;
+            transition: 0.08s linear;
+            cursor: pointer;
+            border: 1px solid #a97cf2;
+        }
+        .game-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #0b0820;
+        }
+        .game-btn i {
+            font-size: 28px;
+            margin-bottom: 5px;
+            color: #f5d742;
+        }
+        .game-btn small {
+            font-size: 12px;
+            color: #c5b0ff;
+        }
+
+        .online-row {
+            display: flex;
+            justify-content: space-between;
+            background: #20173a;
+            border-radius: 25px;
+            padding: 12px 15px;
+            margin: 15px 0;
+            color: #f3d3a0;
+            font-weight: 600;
+            border: 1px solid #765bb3;
+        }
+        .online-row span {
+            background: #4a2f7a;
+            padding: 3px 12px;
+            border-radius: 30px;
+            font-size: 13px;
+        }
+
+        .player-stats {
+            display: flex;
+            justify-content: space-around;
+            background: #2b1e47;
+            border-radius: 40px;
+            padding: 15px 5px;
+            margin: 15px 0;
+            border: 2px solid #9270d9;
+        }
+        .stat-item {
+            text-align: center;
+            color: #eacdff;
+        }
+        .stat-item .num {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffd966;
+        }
+        .stat-item .label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #bda4ff;
+        }
+
+        /* Tournament / season card */
+        .tourney-card {
+            background: linear-gradient(145deg, #372b56, #1e1533);
+            border-radius: 35px;
+            padding: 15px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 2px solid #b28aff;
+            box-shadow: 0 8px 0 #2b1d47;
+        }
+        .tourney-left {
+            display: flex;
+            flex-direction: column;
+        }
+        .tourney-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: #ffb870;
+            line-height: 1;
+        }
+        .tourney-sub {
+            font-size: 14px;
+            color: #bc9eff;
+            font-weight: 600;
+        }
+        .claim-btn {
+            background: gold;
+            border: none;
+            border-radius: 40px;
+            padding: 12px 20px;
+            font-weight: 800;
+            font-size: 18px;
+            box-shadow: 0 6px 0 #b37b2e;
+            cursor: pointer;
+            transition: 0.08s;
+            color: #1e1e2f;
+        }
+        .claim-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b37b2e;
+        }
+
+        /* Bottom navigation */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            background: #221b38;
+            border-radius: 50px;
+            padding: 8px 0;
+            margin-top: 25px;
+            border: 1px solid #8f6ed6;
+        }
+        .nav-item {
+            color: #b29ef5;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            padding: 5px 0;
+            width: 20%;
+        }
+        .nav-item i {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 3px;
+            color: #ffd966;
+        }
+        .nav-item.active {
+            color: #ffb86b;
+        }
+
+        /* Selection screens */
+        .selection-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #2a1e45;
+            border-radius: 40px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            border: 2px solid #ad85f0;
+        }
+        .pill {
+            background: #3c2b60;
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: #ffda8b;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .theme-btn {
+            background: #4e3a77;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 20px;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 0 #2f2347;
+            cursor: pointer;
+        }
+        .game-mode {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        .mode {
+            background: #2a1f42;
+            border-radius: 40px;
+            padding: 20px 30px;
+            font-weight: 800;
+            font-size: 20px;
+            color: #ffcf8a;
+            border: 3px solid #b28aff;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #392d58;
+        }
+        .mode:active { transform: translateY(4px); box-shadow: 0 4px 0 #392d58; }
+        .mode small { font-size: 12px; display: block; color: #cbb2ff; }
+
+        .token-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 25px 0;
+        }
+        .token-color {
+            aspect-ratio: 1/1;
+            border-radius: 50%;
+            border: 4px solid #ffd966;
+            box-shadow: 0 8px 0 #7b5fb0;
+            cursor: pointer;
+        }
+        .token-color.purple { background: #b48aff; }
+        .token-color.orange { background: #ff9966; }
+        .token-color.teal { background: #5dc9c9; }
+        .token-color.pink { background: #ff99bb; }
+
+        .player-select {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 25px 0;
+        }
+        .player-opt {
+            background: #3b2d57;
+            padding: 12px 30px;
+            border-radius: 40px;
+            font-weight: 800;
+            color: #fdebb3;
+            border: 2px solid #f5b567;
+            cursor: pointer;
+        }
+
+        .next-btn {
+            background: #f5b567;
+            border: none;
+            border-radius: 50px;
+            padding: 18px;
+            font-size: 22px;
+            font-weight: 800;
+            color: #1f173a;
+            box-shadow: 0 8px 0 #9f6d30;
+            width: 100%;
+            margin: 15px 0;
+            cursor: pointer;
+        }
+
+        .free-ad {
+            background: #3b2d62;
+            border-radius: 40px;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffda99;
+            font-weight: 700;
+            border: 2px solid #b597ff;
+        }
+        .free-ad span { background: #5b4180; padding: 5px 15px; border-radius: 40px; }
+
+        /* responsive tweaks */
+        @media (max-width: 350px) {
+            .game-btn { font-size: 13px; }
+            .stat-item .num { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <!-- Status line (like Toll-Free etc) -->
+        <div class="status">
+            <span><i class="fas fa-phone-alt"></i> Toll-Free 1800-123</span>
+            <span><i class="fas fa-globe"></i> DIDWW</span>
+        </div>
+
+        <!-- Header with numbers and logo -->
+        <div class="header">
+            <div class="badge">L+</div>
+            <div class="header-stats">
+                <span>168+</span>
+                <span>4k</span>
+                <span>25</span>
+            </div>
+            <div class="logo"><span>✦</span> UNIQ <span>✦</span></div>
+        </div>
+
+        <!-- SCREEN 1 : MAIN LOBBY (visible by default) -->
+        <div id="screenLobby" class="screen">
+            <!-- Online row -->
+            <div class="online-row">
+                <span><i class="fas fa-wifi"></i> LIVE ONLINE</span>
+                <span><i class="fas fa-user-friends"></i> TEAM UP FRIENDS</span>
+            </div>
+
+            <!-- Main buttons grid -->
+            <div class="grid-buttons">
+                <button class="game-btn"><i class="fas fa-users"></i> ONLINE <small>Players:162k</small></button>
+                <button class="game-btn"><i class="fas fa-user-plus"></i> TEAM UP <small>Friends</small></button>
+                <button class="game-btn"><i class="fas fa-robot"></i> COMPUTER <small>AI</small></button>
+                <button class="game-btn"><i class="fas fa-hand-peace"></i> PASS N PLAY <small>Local</small></button>
+                <button class="game-btn"><i class="fas fa-trophy"></i> TOURNAMENT <small>Season 23</small></button>
+                <button class="game-btn"><i class="fas fa-calendar-alt"></i> SEASON <small>23</small></button>
+            </div>
+
+            <!-- Player stats (three columns) -->
+            <div class="player-stats">
+                <div class="stat-item"><span class="num">162,461</span><span class="label">ONLINE</span></div>
+                <div class="stat-item"><span class="num">4,832</span><span class="label">TEAM</span></div>
+                <div class="stat-item"><span class="num">21,747</span><span class="label">PLAYERS</span></div>
+            </div>
+
+            <!-- Tournament / season card -->
+            <div class="tourney-card">
+                <div class="tourney-left">
+                    <span class="tourney-title">TOURNAMENT</span>
+                    <span class="tourney-sub">SEASON 23</span>
+                </div>
+                <button class="claim-btn" id="claimBtn">CLAIM <i class="fas fa-gift"></i></button>
+            </div>
+
+            <!-- Free ad row -->
+            <div class="free-ad">
+                <span><i class="fas fa-ad"></i> FREE x5 AD 1000</span>
+                <span>NEW EVENT</span>
+            </div>
+        </div>
+
+        <!-- SCREEN 2 : SELECT GAME MODE / THEME (initially hidden) -->
+        <div id="screenSelectGame" class="screen hidden">
+            <div class="selection-header">
+                <span class="pill">25 Only</span>
+                <span class="pill"><i class="fas fa-ban"></i> NO ADS</span>
+                <button class="theme-btn" id="backToLobbyBtn"><i class="fas fa-arrow-left"></i> LOBBY</button>
+            </div>
+            <div style="text-align: right; margin-bottom: 10px;">
+                <span class="logo" style="font-size: 20px;">✦ UNIQ ✦</span>
+            </div>
+            <div style="background: #241d39; border-radius: 30px; padding: 15px;">
+                <div style="color: #ffcf8a; font-weight: 700; margin-bottom: 10px;">SELECT THEME</div>
+                <div style="display: flex; gap: 8px;">
+                    <div style="width: 40px; height: 40px; background: #a55ee5; border-radius: 20px;"></div>
+                    <div style="width: 40px; height: 40px; background: #f7b731; border-radius: 20px;"></div>
+                    <div style="width: 40px; height: 40px; background: #20bf6b; border-radius: 20px;"></div>
+                    <div style="width: 40px; height: 40px; background: #eb3b5a; border-radius: 20px;"></div>
+                </div>
+            </div>
+
+            <div style="margin: 25px 0 10px;">
+                <div style="color: #ffcf8a; font-weight: 700;">SELECT GAME</div>
+                <div class="game-mode">
+                    <div class="mode" id="classicMode">CLASSIC <small>original</small></div>
+                    <div class="mode" id="rushMode">RUSH <small>fast</small></div>
+                </div>
+            </div>
+
+            <button class="next-btn" id="nextToToken">NEXT <i class="fas fa-arrow-right"></i></button>
+
+            <div class="free-ad" style="margin-top: 15px;">
+                <span>FREE x5 AD 1000</span>
+                <span>NEW EVENT</span>
+            </div>
+        </div>
+
+        <!-- SCREEN 3 : SELECT TOKEN / COLOR (hidden) -->
+        <div id="screenSelectToken" class="screen hidden">
+            <div class="selection-header">
+                <span class="pill">25 Only</span>
+                <span class="pill"><i class="fas fa-ban"></i> NO ADS</span>
+                <button class="theme-btn" id="backToGameModeBtn"><i class="fas fa-arrow-left"></i> BACK</button>
+            </div>
+            <div style="text-align: right; margin-bottom: 10px;">
+                <span class="logo" style="font-size: 20px;">✦ UNIQ ✦</span>
+            </div>
+            <div style="background: #241d39; border-radius: 30px; padding: 15px;">
+                <div style="color: #ffcf8a; font-weight: 700; margin-bottom: 10px;">SELECT TOKEN / COLOR</div>
+                <div class="token-grid">
+                    <div class="token-color purple"></div>
+                    <div class="token-color orange"></div>
+                    <div class="token-color teal"></div>
+                    <div class="token-color pink"></div>
+                </div>
+            </div>
+
+            <div style="margin: 25px 0 10px;">
+                <div style="color: #ffcf8a; font-weight: 700;">SELECT PLAYERS</div>
+                <div class="player-select">
+                    <div class="player-opt">2 PLAYERS</div>
+                    <div class="player-opt">4 PLAYERS</div>
+                </div>
+            </div>
+
+            <button class="next-btn" id="playNowBtn">PLAY NOW <i class="fas fa-play"></i></button>
+
+            <div class="free-ad" style="margin-top: 15px;">
+                <span>FREE 1000 X5 AD</span>
+                <span>NEW EVENT</span>
+            </div>
+        </div>
+
+        <!-- Bottom navigation (common) -->
+        <div class="bottom-nav">
+            <div class="nav-item active"><i class="fas fa-home"></i> HOME</div>
+            <div class="nav-item"><i class="fas fa-calendar-week"></i> EVENT</div>
+            <div class="nav-item"><i class="fas fa-cube"></i> ADDA</div>
+            <div class="nav-item"><i class="fas fa-box"></i> INVENTORY</div>
+            <div class="nav-item"><i class="fas fa-users"></i> SOCIAL</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Get screens
+            const lobby = document.getElementById('screenLobby');
+            const selectGame = document.getElementById('screenSelectGame');
+            const selectToken = document.getElementById('screenSelectToken');
+
+            // Buttons to navigate
+            document.getElementById('claimBtn').addEventListener('click', function() {
+                // Move to select game screen
+                lobby.classList.add('hidden');
+                selectGame.classList.remove('hidden');
+                selectToken.classList.add('hidden');
+            });
+
+            document.getElementById('backToLobbyBtn').addEventListener('click', function() {
+                lobby.classList.remove('hidden');
+                selectGame.classList.add('hidden');
+                selectToken.classList.add('hidden');
+            });
+
+            document.getElementById('nextToToken').addEventListener('click', function() {
+                lobby.classList.add('hidden');
+                selectGame.classList.add('hidden');
+                selectToken.classList.remove('hidden');
+            });
+
+            document.getElementById('backToGameModeBtn').addEventListener('click', function() {
+                lobby.classList.add('hidden');
+                selectGame.classList.remove('hidden');
+                selectToken.classList.add('hidden');
+            });
+
+            document.getElementById('playNowBtn').addEventListener('click', function() {
+                alert('🎲 Starting the game! (this would launch your Ludo board)');
+                // In a real app, you'd load the game scene
+            });
+
+            // Extra: clicking on Classic / Rush just highlights (visual)
+            const classic = document.getElementById('classicMode');
+            const rush = document.getElementById('rushMode');
+            classic.addEventListener('click', function() {
+                classic.style.background = '#6d4fc9';
+                rush.style.background = '#2a1f42';
+            });
+            rush.addEventListener('click', function() {
+                rush.style.background = '#6d4fc9';
+                classic.style.background = '#2a1f42';
+            });
+
+            // Player select highlight
+            const playerOpts = document.querySelectorAll('.player-opt');
+            playerOpts.forEach(opt => {
+                opt.addEventListener('click', function() {
+                    playerOp
